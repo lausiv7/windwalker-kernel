@@ -1,0 +1,1 @@
+{"name":"windwalker-kernel","version":"0.1.0","type":"module","license":"MIT","engines":{"node":">=22.13.0"},"bin":{"windwalker-kernel":"mcp.mjs"},"files":["mcp.mjs","core.mjs","README.md","README.ko.md","LICENSE","skills","examples"],"scripts":{"test":"node --test"},"dependencies":{"@modelcontextprotocol/sdk":"1.32.2","zod":"4.6.7"}}
