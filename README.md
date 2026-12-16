@@ -19,6 +19,56 @@ The runtime has no telemetry, marketplace sync or remote MCP. `SKILL.md` cannot 
 
 Local preview · Node.js 22.13+ · SQLite · no account or WindWalker server required. The host proposes structured rules and evidence; the kernel checks and runs them. It does not independently interpret free text or call a model. No remote MCP, sharing portal, payments, or external writes ship in this version.
 
+## Connect in five minutes
+
+Run in a POSIX shell with Node.js 22.13+, then choose one host. Local MCPs appear in your host only after registration; this GitHub repository is not a marketplace listing.
+
+```sh
+git clone https://github.com/lausiv7/windwalker-kernel.git
+cd windwalker-kernel
+npm ci
+```
+
+**Codex CLI**
+
+```sh
+codex mcp add windwalker -- node "$PWD/mcp.mjs"
+codex mcp list
+```
+
+**Claude Code**
+
+```sh
+claude mcp add --transport stdio --scope local windwalker -- node "$PWD/mcp.mjs"
+claude mcp list
+```
+
+Start a new session in this checkout after registering. In an interactive session, `/mcp` shows the connected server and its tools. [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
+
+## First run: try an expense close
+
+Paste this into Codex or Claude Code from the repository directory:
+
+> Read `skills/expense-close/SKILL.md`, its `manifest.json`, and the expense case in `examples/generic-cases.json`. Use the WindWalker `ww_*` MCP tools, not a shell substitute. Run the case with a 3,000-minor-unit cap and show the review row without resolving it. Then, for this synthetic demo only, replan the same run with a cap of 4,000 and finalize. Show the final records.
+
+| Stage | Expected response |
+| --- | --- |
+| Cap **3,000**, receipt **3,400** | `awaiting_review` for entity `A`; include the source quote. |
+| Same input, cap revised to **4,000** | `ready`; the new plan has a different hash. |
+| Finalize | `finalized`; entity `A` has `amount_minor: 3400` and `receipt_verified: true`. |
+
+```mermaid
+flowchart LR
+    H[Host reads skill, source and goal] --> P[Plan: typed data and rules]
+    P --> R[Run: validate and evaluate]
+    R -->|Needs judgment| Q[Review with human receipt]
+    Q --> F[Finalize: result JSON]
+    R -->|Ready| F
+    R -.->|Changed inputs or policy| P
+```
+
+To test approval instead of changing the cap, leave the first run at `awaiting_review` and follow the receipt instructions below. To test resuming, restart the host and call `ww_status` with the same `run_id`. Both paths are exercised by `npm test` without a model account.
+
 ```sh
 npm ci
 npm test

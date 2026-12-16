@@ -4,6 +4,24 @@
 
 공유 갤러리·텔레메트리·원격 실행은 포함하지 않습니다. 아래 발주 CSV 경로는 기존 호환용입니다.
 
+## 연결 후 첫 실행
+
+저장소를 복제하고 Node.js 22.13+에서 `npm ci`를 실행한 뒤, 같은 디렉터리에서 사용할 호스트 하나를 등록합니다. 자동으로 검색 목록에 뜨는 것이 아니라, 등록한 환경에 도구가 표시됩니다.
+
+```sh
+# Codex CLI
+codex mcp add windwalker -- node "$PWD/mcp.mjs"
+codex mcp list
+
+# Claude Code
+claude mcp add --transport stdio --scope local windwalker -- node "$PWD/mcp.mjs"
+claude mcp list
+```
+
+새 세션에서 이렇게 요청합니다. **“`skills/expense-close`와 `examples/generic-cases.json`의 경비 예제를 읽고 WindWalker MCP로 실행해줘. 상한 3000에서 검토 행을 보여주고, 이 합성 예제에서만 상한을 4000으로 바꿔 다시 실행한 뒤 확정해줘.”**
+
+예상 흐름: **영수증 3400 → 상한 3000이라 검토 → 상한 4000으로 재계획 → 동일 입력으로 마감 → 확정 JSON**. 상한을 유지하고 사람이 예외를 처리하는 경우, [승인 파일 형식과 실행 도식](README.md#first-run-try-an-expense-close)을 참조하세요.
+
 발주표와 거래처 회신을 대조하고, 판단이 필요한 건만 남긴 뒤 확정 CSV를 만듭니다. MCP를 재시작해도 작업 상태를 이어갑니다.
 
 Node.js 22.13+에서 `npm ci`, `npm test`를 실행합니다. MCP 호스트의 명령에 `node`, 인수에 `mcp.mjs` 절대 경로를 지정합니다. 별도 저장소를 쓰려면 `WW_KERNEL_DIR`에 절대 경로를 지정합니다. `npm pack`으로 로컬 tarball을 만들어 npx 경로도 검증할 수 있습니다. 원격 MCP와 외부 포털은 이번 범위가 아닙니다.
