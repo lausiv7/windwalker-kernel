@@ -1,23 +1,37 @@
 # WindWalker Kernel
 
-**v0.2: Write a skill, not a backend.** The same local runtime now runs order reconciliation, expense close and interview scheduling with different skill manifests. The order CSV tools below are retained for v0.1 compatibility.
+**Turn a spreadsheet and scattered replies into a final result.** The host reads the messages and proposes rules. WindWalker runs those rules locally, keeps the work across restarts, and shows only the rows that need a decision. [한국어](README.ko.md)
 
-## Generic runtime
+![15-second replay: supplier messages become one automatic confirmation, two review items, then a final result](demo.gif)
 
-Copy a `skills/` directory. `SKILL.md` guides the host; `manifest.json` declares the skill ID, version and typed fields (`text`, `number`, `boolean`, `date`). No kernel changes are needed for tasks that fit the existing operations. See [fixtures](examples/generic-cases.json) and [wire test](runtime.test.mjs).
+*Replay of real local MCP calls with synthetic inputs, not a recording of Claude's UI.*
 
-1. `ww_plan`: send the manifest as `skill`, goal, `master` entities, source text keyed by source ID, candidate patches with evidence quotes (`signals`), and the rules proposed for this run. To revise, pass `run_id` and `expected_revision`.
-2. `ww_run`: evaluates `eq`, `changed`, `lte`, `gte` and `delta_abs_lte`. A rule is an AND of conditions; review rules override accept rules. Missing, conflicting or otherwise unresolved input goes to review. These are run-local proposals: have the user confirm consequential thresholds before execution; the kernel does not infer policy authorization.
-3. `ww_review`: requires a receipt made separately by the operator in `<WW_KERNEL_DIR>/approvals/<id>.json`. Include `run_id`, `revision`, `plan_hash`, `review_hash`, `expires_at` and `decisions` (`entity_id` plus `accept`, `keep` or `defer`). Pass the same decisions plus `approval_ref` to the tool. Do not grant untrusted agents filesystem access to that directory.
-4. `ww_finalize`: returns accepted records and deferred IDs as JSON; no network side effects. `ww_status` resumes a run by ID. Mutations take an idempotency key; noninitial calls require the current revision. Changing the input or policy replaces the plan and requires fresh review.
+| Input | What comes out |
+| --- | --- |
+| `ORDER-03`: 50 requested, 50 confirmed by Friday | **Confirmed** automatically under the example rule |
+| `ORDER-01`: 100 ordered, 80 offered this week | **Review** with the supplier’s quoted reply |
+| `ORDER-02`: no reply | **Review**; deferring it leaves it out of the final result |
 
-The runtime has no telemetry, marketplace sync or remote MCP. `SKILL.md` cannot introduce arbitrary operators, connectors or cross-record policies by itself. Source quotes are checked for presence, not semantic entailment. The current local trust boundary is the OS user.
+### Try it before connecting a host
 
-## Installation and legacy order tools
+```sh
+git clone https://github.com/lausiv7/windwalker-kernel.git
+cd windwalker-kernel
+npm ci
+node examples/demo.mjs
+```
 
-**Close a batch, not a chat.** Reconcile an order sheet against supplier replies, pause on exceptions, then export a verified result. State survives restarting the MCP client. [한국어](README.ko.md)
+Requires Node.js 22.13+. The demo runs real `stdio` tools with a synthetic approval fixture. No model account or WindWalker server is needed for the demo. For your own inputs, [connect Claude Code or Codex](#connect-in-five-minutes) or use the JSON configuration below.
 
-Local preview · Node.js 22.13+ · SQLite · no account or WindWalker server required. The host proposes structured rules and evidence; the kernel checks and runs them. It does not independently interpret free text or call a model. No remote MCP, sharing portal, payments, or external writes ship in this version.
+### Use the same kernel for other work
+
+| Skill | Example decision |
+| --- | --- |
+| [Order close](skills/order-close) | Match quantity and check the delivery cutoff |
+| [Expense close](skills/expense-close) | Apply the team's expense limit to receipt evidence |
+| [Interview scheduling](skills/interview-scheduling) | Check availability and the proposed date |
+
+Copy a skill folder to contribute one: declare typed fields in `manifest.json`, describe the host's mapping in `SKILL.md`, and include a synthetic test case. Existing rule operators require no backend changes.
 
 ## Connect in five minutes
 
@@ -45,6 +59,24 @@ claude mcp list
 
 Start a new session in this checkout after registering. In an interactive session, `/mcp` shows the connected server and its tools. [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
 
+For MCP clients that accept `mcpServers` JSON, such as Claude Desktop, use the equivalent local configuration. Replace the absolute paths before starting the client:
+
+```json
+{
+  "mcpServers": {
+    "windwalker": {
+      "command": "node",
+      "args": ["/absolute/path/to/windwalker-kernel/mcp.mjs"],
+      "env": {"WW_KERNEL_DIR": "/absolute/path/to/windwalker-data"}
+    }
+  }
+}
+```
+
+**Try the order example in a connected host:** “Read `examples/sample-orders.csv`, `skills/order-close/SKILL.md` and its manifest. Confirm orders whose quantity matches and whose delivery is by Friday, December 18, 2026. Supplier replies: ORDER-01 can ship 80 on Thursday, 20 next week; ORDER-03 confirms all 50 on Friday. Run `ww_plan` and `ww_run`. Show the exceptions and stop before approval.”
+
+To finish, the operator reviews the decision and creates a local [approval receipt](#generic-runtime) outside the agent. A chat message alone is not authorization. `ww_finalize` returns JSON; CSV export is available in the legacy order tools.
+
 ## First run: try an expense close
 
 Paste this into Codex or Claude Code from the repository directory:
@@ -68,6 +100,19 @@ flowchart LR
 ```
 
 To test approval instead of changing the cap, leave the first run at `awaiting_review` and follow the receipt instructions below. To test resuming, restart the host and call `ww_status` with the same `run_id`. Both paths are exercised by `npm test` without a model account.
+
+## Generic runtime
+
+Copy a `skills/` directory. `SKILL.md` guides the host; `manifest.json` declares the skill ID, version and typed fields (`text`, `number`, `boolean`, `date`). No kernel changes are needed for tasks that fit the existing operations. See [fixtures](examples/generic-cases.json) and [wire test](runtime.test.mjs).
+
+1. `ww_plan`: send the manifest as `skill`, goal, `master` entities, source text keyed by source ID, candidate patches with evidence quotes (`signals`), and the rules proposed for this run. To revise, pass `run_id` and `expected_revision`.
+2. `ww_run`: evaluates `eq`, `changed`, `lte`, `gte` and `delta_abs_lte`. A rule is an AND of conditions; review rules override accept rules. Missing, conflicting or otherwise unresolved input goes to review. These are run-local proposals: have the user confirm consequential thresholds before execution; the kernel does not infer policy authorization.
+3. `ww_review`: requires a receipt made separately by the operator in `<WW_KERNEL_DIR>/approvals/<id>.json`. Include `run_id`, `revision`, `plan_hash`, `review_hash`, `expires_at` and `decisions` (`entity_id` plus `accept`, `keep` or `defer`). Pass the same decisions plus `approval_ref` to the tool. Do not grant untrusted agents filesystem access to that directory.
+4. `ww_finalize`: returns accepted records and deferred IDs as JSON; no network side effects. `ww_status` resumes a run by ID. Mutations take an idempotency key; noninitial calls require the current revision. Changing the input or policy replaces the plan and requires fresh review.
+
+The runtime has no telemetry, marketplace sync or remote MCP. `SKILL.md` cannot introduce arbitrary operators, connectors or cross-record policies by itself. Source quotes are checked for presence, not semantic entailment. The current local trust boundary is the OS user.
+
+## Legacy order CSV tools
 
 ```sh
 npm ci

@@ -1,5 +1,19 @@
 # WindWalker Kernel · 로컬 MCP
 
+**엑셀과 카톡 답변을 대조해, 확인할 건만 남깁니다.** 호스트가 문맥을 읽어 규칙을 제안하고, 로컬 커널이 실행과 작업 상태를 관리합니다.
+
+![15초 데모: 거래처 회신을 대조하고 예외 검토 후 마감](demo.gif)
+
+*합성 발주 자료를 실제 MCP로 실행한 결과를 15초로 재구성했습니다.*
+
+| 발주 | 결과 |
+| --- | --- |
+| ORDER-03: 50개 전량 금요일 입고 | 예시 규칙에 따라 자동 확정 |
+| ORDER-01: 100개 중 80개만 이번 주 배송 | 원문 근거와 함께 검토 |
+| ORDER-02: 회신 없음 | 검토 후 보류하면 최종 결과에서 제외 |
+
+호스트 없이 확인하려면 저장소에서 `npm ci` 후 `node examples/demo.mjs`를 실행하세요. [설치·설정 JSON과 복사용 프롬프트](README.md#connect-in-five-minutes) · [발주 샘플](examples/sample-orders.csv)
+
 **v0.2 범용 실행기:** 발주·경비·면접 일정 조율을 같은 `ww_plan → ww_run → ww_review → ww_finalize`로 실행합니다. 새 업무는 `SKILL.md`(호스트 해석 지침)와 `manifest.json`(필드·타입)만 추가하면 기존 연산 범위 안에서 붙일 수 있습니다. 실행별 규칙은 호스트가 목표와 근거를 읽어 JSON으로 제안하고, 커널은 검증·예외 분리·승인·마감을 담당합니다. [도구 계약](README.md#generic-runtime) · [합성 예제](examples/generic-cases.json)
 
 공유 갤러리·텔레메트리·원격 실행은 포함하지 않습니다. 아래 발주 CSV 경로는 기존 호환용입니다.
