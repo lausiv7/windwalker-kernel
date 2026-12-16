@@ -16,7 +16,7 @@ test('stdio round trip, restart, human approval, replay-safe CSV',async()=>{
  };
  const call=async(name,args,err=false)=>{const r=await c.callTool({name,arguments:args});assert.equal(!!r.isError,err,r.content?.[0]?.text);return r.structuredContent;};
  try{
-  await connect();assert.equal((await c.listTools()).tools.length,5);
+  await connect();assert.equal((await c.listTools()).tools.length,10);
   const rules={cutoff:'2026-12-18',quantityTolerance:0,allowPartial:false};
   const input={idempotency_key:'in',csv:'id,qty,date\nA,10,2026-12-18\nB,20,2026-12-18',raw_messages_text:'A confirms 10',user_goal:'Close batch',replies:[{id:'A',qty:10,date:'2026-12-18',evidence:'A confirms 10'}],proposed_rules:rules};
   const draft=await call('ingest_and_propose_rules',input);

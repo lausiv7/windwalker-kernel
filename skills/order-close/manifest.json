@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"order-close","version":"1.0.0","fields":{"quantity":"number","delivery":"date"}}

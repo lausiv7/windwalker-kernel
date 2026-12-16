@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"expense-close","version":"1.0.0","fields":{"amount_minor":"number","receipt_verified":"boolean"}}

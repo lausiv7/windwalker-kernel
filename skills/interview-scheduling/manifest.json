@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"interview-scheduling","version":"1.0.0","fields":{"slot":"text","day":"date","available":"boolean"}}

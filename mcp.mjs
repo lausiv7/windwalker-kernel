@@ -5,9 +5,16 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {z} from 'zod';
 import {openStore,rules,decisions} from './core.mjs';
+import {createRuntime,runtimeTools} from './runtime.mjs';
 
 const store=openStore(process.env.WW_KERNEL_DIR||join(homedir(),'.windwalker-kernel'));
-const server=new McpServer({name:'windwalker-kernel',version:'0.1.0'});
+const runtime=createRuntime(process.env.WW_KERNEL_DIR||join(homedir(),'.windwalker-kernel'));
+const server=new McpServer({name:'windwalker-kernel',version:'0.2.0'});
+const descriptions={ww_plan:'Validate typed skill manifest, structured evidence and proposed dynamic rules. Create or revise run.',ww_run:'Evaluate the saved plan. Unmatched, conflicting and missing rows require review.',ww_review:'Apply human receipts tied to the plan and exact queue.',ww_finalize:'Materialize the final structured result; omit deferred rows.',ww_status:'Read or resume local workflow state.'};
+for(const [name,inputSchema] of Object.entries(runtimeTools))server.registerTool(name,{description:descriptions[name],inputSchema},p=>{
+ try{const data=runtime.call(name,p);return {structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]};}
+ catch(e){return {isError:true,content:[{type:'text',text:e.code==='ENOENT'?'Approval receipt not found':e.message}]};}
+});
 const id=z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const key={idempotency_key:z.string().min(1).max(150)};
 const revision={batch_id:id,expected_revision:z.number().int().positive()};

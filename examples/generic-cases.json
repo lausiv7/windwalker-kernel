@@ -1,0 +1,5 @@
+[
+ {"skill":"order-close","fields":{"quantity":100,"delivery":"2026-12-18"},"patch":{"quantity":98},"condition":{"field":"quantity","op":"delta_abs_lte","value":0},"relaxed":2,"quote":"Will deliver 98 units"},
+ {"skill":"expense-close","fields":{"amount_minor":1000,"receipt_verified":false},"patch":{"amount_minor":3400,"receipt_verified":true},"condition":{"field":"amount_minor","op":"lte","value":3000},"relaxed":4000,"quote":"Receipt shows 34.00"},
+ {"skill":"interview-scheduling","fields":{"slot":"2026-12-18T09:00:00+09:00","day":"2026-12-18","available":false},"patch":{"slot":"2026-12-19T10:00:00+09:00","day":"2026-12-19","available":true},"condition":{"field":"day","op":"lte","value":"2026-12-18"},"relaxed":"2026-12-19","quote":"All required attendees confirmed Saturday at 10:00 KST"}
+]
