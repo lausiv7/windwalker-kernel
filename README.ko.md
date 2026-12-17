@@ -1,10 +1,10 @@
 # WindWalker Kernel · 로컬 MCP
 
-**업무를 정의하고, 내 화면에 붙여 에이전트 앱을 만듭니다.** 스킬에 목표·입력·단계·결과를 정의하면 SDK가 실행, 중간 질문, 체크포인트, 종료 후 재개를 담당합니다.
+**다음 주에도 할 일을, 필요할 때 바꿔 쓸 수 있는 앱으로 만드세요.** 한 번 하는 일은 채팅으로도 충분합니다. 반복되는 일은 완료 기준, 기다리는 답, 이미 끝낸 작업을 남겨야 합니다. WindWalker는 그 상태를 이어주고, 업무 기준과 실행 단계는 바꿀 수 있게 합니다. 기존 화면과 기능도 그대로 연결할 수 있습니다.
 
-[![15초 티저: 앱 정의부터 재개·마감까지](examples/agent-app-builder/demo.png)](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4)
+![15초 데모: 앱 정의부터 재개·마감까지](examples/agent-app-builder/teaser.gif)
 
-[15초 티저](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4) · [브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
+[브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
 
 ```mermaid
 flowchart LR

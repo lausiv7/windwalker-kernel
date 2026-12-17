@@ -1,10 +1,10 @@
 # WindWalker Kernel
 
-**Build an agent app around your workflow, with your own UI.** Define what the app receives, which tools it can use and what it must return. WindWalker runs those steps, saves progress, asks for missing information and resumes the same job after a restart. [한국어](README.ko.md)
+**Turn work you do again next week into an app you can change.** Chat is useful for figuring out the job. When it repeats, keep what counts as done, what still needs an answer, and what already ran. WindWalker keeps that state while you change the steps or rules. Use your own screen and existing business functions. [한국어](README.ko.md)
 
-[![15-second teaser: design, resume and finish an agent app](examples/agent-app-builder/demo.png)](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4)
+![15-second demo: design, resume and finish an agent app](examples/agent-app-builder/teaser.gif)
 
-[Watch the 15-second teaser](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4) · [Try the browser builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
+[Try the browser builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
 
 ### What you build, what WindWalker runs
 
