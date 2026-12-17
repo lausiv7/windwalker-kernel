@@ -2,10 +2,40 @@
 
 **Build an agent app around your workflow, with your own UI.** Define what the app receives, which tools it can use and what it must return. WindWalker runs those steps, saves progress, asks for missing information and resumes the same job after a restart. [한국어](README.ko.md)
 
-```text
-Your skill + tool adapters → WindWalker SDK → Your UI
-                                  ↕
-                      Local checkpoints and results
+[![15-second teaser: design, resume and finish an agent app](examples/agent-app-builder/demo.png)](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4)
+
+[Watch the 15-second teaser](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4) · [Try the browser builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
+
+### What you build, what WindWalker runs
+
+Keep your UI and domain tools. Describe the steps in a skill; the SDK provides the execution state, questions and completed output your UI renders. Claude Code or Codex can call the MCP scaffolder to help put the files in your project.
+
+```mermaid
+flowchart LR
+    H[Claude Code or Codex] -->|MCP scaffold| S[App skill]
+    D[Developer] --> S
+    S --> R[WindWalker SDK]
+    T[Your tool adapters] --> R
+    U[Your app UI] <-->|Questions and results| R
+    R <--> C[(Local checkpoints)]
+```
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Your UI
+    participant SDK as WindWalker SDK
+    participant DB as Local state
+    User->>UI: Start with team updates
+    UI->>SDK: Execute the skill
+    SDK->>DB: Save progress and pending question
+    SDK-->>UI: Ask for the missing owner
+    Note over UI,DB: Close and reopen the app
+    UI->>SDK: Resume by run ID
+    SDK->>DB: Load checkpoint
+    User->>UI: Supply the owner
+    UI->>SDK: Continue the existing run
+    SDK-->>UI: Return the finished handoff
 ```
 
 ### Build and run your first app
@@ -27,6 +57,22 @@ Open `http://127.0.0.1:4317`. Start a handoff, stop and restart the server when 
 | Integrating directly into your app | Install from a pinned GitHub commit or local package, import `createAppRuntime` from `windwalker-kernel/app-sdk`, and map `status`, `question` and `result` to your UI. The [sample](examples/team-close/local-app.mjs) shows all three. |
 
 MCP calls real tooling: `app_scaffold` validates the skill and returns SDK starter files. Your coding host writes those into your project. The SDK handles execution; the prompt is how you describe the app. The local adapter contract uses synchronous, pure JSON operations. Network calls and cloud deployment are separate adapter work.
+
+## More ways to use the SDK
+
+### Another use case: build an agent app inside your own product
+
+Try the [mini agent app builder](https://ww.d-tok.com/s/agent-app-builder-demo/): edit the goal and question, choose a result format, then build and answer the preview. Download `skill.json` to use the same definition with the [local SDK example](examples/team-close). The hosted preview runs in the browser; the local sample demonstrates the SDK and SQLite checkpoints.
+
+![Mini builder: edit a skill on the left and run the resulting app on the right](examples/agent-app-builder/demo.png)
+
+### Convert one workflow in an existing app
+
+Keep the existing UI and business functions. The [conversion example](examples/legacy-to-agent) wraps an existing report filter and formatter. The old entry point always uses 5 hours and assigns Operations; the new skill applies the requested threshold, pauses for a missing owner, and completes the report after restart. The example also checks that the new path produces the same report under the old settings.
+
+```sh
+node examples/legacy-to-agent/demo.mjs
+```
 
 ## Reconciliation example
 

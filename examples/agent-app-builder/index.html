@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WindWalker · Build a small agent app</title>
+<style>
+:root{color-scheme:dark;font:16px/1.45 system-ui;color:#eaf2fc;background:#0c1421}*{box-sizing:border-box}body{max-width:1050px;margin:auto;padding:32px 20px}header{margin-bottom:28px}h1{font-size:clamp(32px,7vw,56px);line-height:1.03;margin:10px 0}header small,.tag{color:#72e5c9;letter-spacing:.12em}label{display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:9px;border:1px solid #405470;border-radius:8px;background:#101b2b;color:inherit;font:inherit}textarea{min-height:78px}button{padding:9px 12px;margin:12px 5px 0 0;border:1px solid #4a657e;background:#253a52;color:inherit;border-radius:8px;cursor:pointer}button.primary{color:#091b19;background:#72e5c9;font-weight:bold}button:disabled{opacity:.5}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{border:1px solid #35465b;border-radius:14px;background:#162235;padding:16px}h2{margin:4px 0 12px}pre{white-space:pre-wrap;background:#101b2b;padding:12px;border-radius:8px}a{color:#72e5c9}@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+<header><small>WINDWALKER OPEN-SOURCE SDK · INTERACTIVE EXAMPLE</small><h1>Define it. Run it. Make it yours.</h1><p>Build a small app that turns team updates into a handoff. Change what it asks and what it delivers, then export the skill for your own UI.</p><a href="https://github.com/lausiv7/windwalker-kernel">View source and run the SDK locally</a></header>
+<main><section><span class="tag">01 / DEFINE THE APP</span><h2>Skill editor</h2>
+<label for="goal">What should this app finish?</label><input id="goal" value="Produce a handoff note from team updates">
+<label for="prompt">What should it ask if the owner is missing?</label><input id="prompt" value="Who owns the next action?">
+<label for="format">Result format</label><select id="format"><option value="write_handoff">Handoff note</option><option value="write_compact">One-line summary</option></select>
+<button class="primary" id="start">Build and preview</button><button id="export">Download skill.json</button>
+<p id="status" role="status"></p></section>
+<section><span class="tag">02 / TRY THE APP</span><h2>Live preview</h2>
+<label for="notes">Team updates</label><textarea id="notes">Design ready&#10;Send revised file tomorrow</textarea>
+<label id="question" for="owner">Owner (optional until asked)</label><input id="owner" autocomplete="off" placeholder="e.g. Mina"><button class="primary" id="answer" disabled>Continue</button>
+<pre id="result">Build the skill to start a run.</pre><p>Interactive browser preview. This device keeps your draft and pending run. The downloadable skill uses the SDK contract.</p>
+</section></main>
+<script type="module">
+const key='ww:agent-builder-demo:v1', $=id=>document.getElementById(id);
+const definition=()=>({id:'team-close',goal:$('goal').value.trim()||'Produce a handoff note',inputs:{notes:'text',owner:'text'},steps:[{id:'tidy',kind:'tool',tool:'normalize',input:{notes:{from:'input',key:'notes'}},output_type:'text'},{id:'confirm',kind:'question',input_key:'owner',prompt:$('prompt').value.trim()||'Who owns the next action?',output_type:'text'},{id:'handoff',kind:'tool',tool:$('format').value,input:{notes:{from:'step',key:'tidy'},owner:{from:'step',key:'confirm'}},output_type:'text'}],result:'handoff'});
+let run;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(run));}catch{$('status').textContent='Storage unavailable in this browser.';}};
+function show(){if(!run)return;$('question').textContent=run.owner?'Owner':run.skill.steps[1].prompt;$('answer').disabled=!!run.owner;$('result').textContent=!run.owner?'Paused: waiting for an owner.':run.skill.steps[2].tool==='write_compact'?`${run.owner} — ${run.notes.replaceAll('\n',' / ')}`:`Handoff\n${run.notes}\nNext owner: ${run.owner}`;}
+$('start').onclick=()=>{const notes=$('notes').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');if(!notes){$('status').textContent='Enter team updates.';return;}run={skill:definition(),notes,owner:$('owner').value.trim()};$('status').textContent='Preview updated.';show();save();};
+$('answer').onclick=()=>{const owner=$('owner').value.trim();if(!run||!owner)return;run.owner=owner;show();save();};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(definition(),null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skill.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+try{run=JSON.parse(localStorage.getItem(key));if(run){$('goal').value=run.skill.goal;$('prompt').value=run.skill.steps[1].prompt;$('format').value=run.skill.steps[2].tool;$('notes').value=run.notes;$('owner').value=run.owner;show();}}catch{run=null;}
+</script></html>

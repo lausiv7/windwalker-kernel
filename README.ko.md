@@ -2,10 +2,36 @@
 
 **업무를 정의하고, 내 화면에 붙여 에이전트 앱을 만듭니다.** 스킬에 목표·입력·단계·결과를 정의하면 SDK가 실행, 중간 질문, 체크포인트, 종료 후 재개를 담당합니다.
 
-```text
-내 업무 스킬 + 도구 → WindWalker SDK → 내 제품 UI
-                            ↕
-                   기기의 실행 상태와 결과
+[![15초 티저: 앱 정의부터 재개·마감까지](examples/agent-app-builder/demo.png)](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4)
+
+[15초 티저](https://github.com/lausiv7/windwalker-kernel/blob/main/examples/agent-app-builder/teaser.mp4) · [브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
+
+```mermaid
+flowchart LR
+    H[Claude Code 또는 Codex] -->|MCP로 시작 코드 생성| S[업무 스킬]
+    D[개발자] --> S
+    S --> R[WindWalker SDK]
+    T[내 기능을 연결한 도구 어댑터] --> R
+    U[내 제품 화면] <-->|진행 상태, 질문, 결과| R
+    R <--> C[(로컬 체크포인트)]
+```
+
+```mermaid
+sequenceDiagram
+    actor U as 사용자
+    participant A as 제품 화면
+    participant E as WindWalker SDK
+    participant L as 로컬 상태
+    U->>A: 팀 업데이트 입력
+    A->>E: 스킬 실행
+    E->>L: 진행 상태와 질문 저장
+    E-->>A: 담당자를 물음
+    Note over A,L: 종료 후 다시 열기
+    A->>E: 같은 실행 ID로 재개
+    E->>L: 저장 상태 복원
+    U->>A: 담당자 답변
+    A->>E: 이어서 실행
+    E-->>A: 완성된 인수인계 문서
 ```
 
 ```sh
@@ -20,6 +46,22 @@ node examples/team-close/local-app.mjs
 ![로컬에서 재개하고 마감한 팀 인수인계 앱](examples/team-close/demo-completed.png)
 
 Claude Code·Codex로 만들 때는 MCP의 `app_scaffold`가 스킬 검증과 시작 파일 생성을 돕습니다. 직접 붙일 때는 `windwalker-kernel/app-sdk`를 가져와 자기 UI에 상태·질문·결과를 연결합니다. 프롬프트는 요구를 설명하고, MCP는 도구를 연결하고, SDK가 실제 앱을 실행합니다. [등록 방법](README.md#connect-in-five-minutes) · [팀 마감 앱 코드](examples/team-close/local-app.mjs)
+
+## 다른 활용 예제
+
+### 응용 예제: 내 제품에서 에이전트 앱 빌더 제공하기
+
+[간소화 빌더](https://ww.d-tok.com/s/agent-app-builder-demo/)에서 목표·질문·출력 형식을 바꾸고, 결과를 실행해 보세요. `skill.json`을 내려받아 [로컬 SDK 예제](examples/team-close)에 붙일 수 있습니다. 웹 데모는 브라우저에서 미리보기와 재개가 되고, 로컬 예제는 SDK·SQLite로 실행합니다.
+
+![왼쪽에서 스킬을 정의하고 오른쪽에서 앱을 실행](examples/agent-app-builder/demo.png)
+
+### 기존 앱의 업무를 에이전트형으로 전환
+
+[전환 예제](examples/legacy-to-agent)는 기존 보고서 필터·출력 코드를 그대로 어댑터로 두고, 기준과 담당자를 받는 스킬을 추가합니다. 예전 설정에서는 기존 보고서와 동일한 결과를 내고, 기준을 바꾸고 담당자를 비워두면 질문 후 멈췄다가 재시작 후 마감합니다. 기존 UI는 SDK가 반환하는 질문과 결과만 연결하면 됩니다.
+
+```sh
+node examples/legacy-to-agent/demo.mjs
+```
 
 ## 발주 대사 예제
 
