@@ -47,7 +47,14 @@ node examples/team-close/local-app.mjs
 
 Claude Code·Codex로 만들 때는 MCP의 `app_scaffold`가 스킬 검증과 시작 파일 생성을 돕습니다. 직접 붙일 때는 `windwalker-kernel/app-sdk`를 가져와 자기 UI에 상태·질문·결과를 연결합니다. 프롬프트는 요구를 설명하고, MCP는 도구를 연결하고, SDK가 실제 앱을 실행합니다. [등록 방법](README.md#connect-in-five-minutes) · [팀 마감 앱 코드](examples/team-close/local-app.mjs)
 
+**1회성 작업은 채팅으로, 다시 돌아오는 일은 스킬로.** 에이전트 앱에 남기는 건 고정된 업무 순서가 아니라, 무엇을 완료라고 볼지와 중간에 어디까지 처리했는지입니다. 기준과 단계는 새 요구에 맞게 바꿀 수 있습니다.
+
+- **MCP를 쓰는 경우:** `app_scaffold`로 `app.mjs`와 `skill.json`을 받고, 자기 프로젝트에 도구를 연결해 실행합니다. [복사용 요청과 검증 명령](README.md#two-paths-to-the-same-local-runtime)
+- **SDK를 직접 쓰는 경우:** 옆 프로젝트에서 커널 체크아웃을 `npm install ../windwalker-kernel`로 붙이고 `createAppRuntime`을 호출합니다. [실제 웹 UI 연결 코드](examples/team-close/local-app.mjs)
+
 ## 다른 활용 예제
+
+**주간 보고의 업무 단계 변경:** `node examples/weekly-report/demo.mjs`를 실행하면, 첫 집계 후 메모 조회와 담당자 질문 단계가 추가되고, 실행기를 다시 연 뒤 답변을 받아 보고서를 완료합니다. 실제 호출 횟수로 기존 집계가 한 번만 실행됐는지 검사합니다. 계획은 검증용으로 미리 제공했습니다.
 
 ### 응용 예제: 내 제품에서 에이전트 앱 빌더 제공하기
 

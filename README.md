@@ -58,7 +58,33 @@ Open `http://127.0.0.1:4317`. Start a handoff, stop and restart the server when 
 
 MCP calls real tooling: `app_scaffold` validates the skill and returns SDK starter files. Your coding host writes those into your project. The SDK handles execution; the prompt is how you describe the app. The local adapter contract uses synchronous, pure JSON operations. Network calls and cloud deployment are separate adapter work.
 
+### Two paths to the same local runtime
+
+**MCP → your project.** After registering the server, ask Claude Code or Codex:
+
+> Call `app_scaffold` with `examples/team-close/skill.json`. Save the returned `app.mjs` and `skill.json` into a new project. Copy `examples/team-close/tools.mjs` beside them, install `windwalker-kernel` from this checkout, and run the app with `notes: "Design ready"` and `owner: "Mina"`.
+
+Verify the app runs rather than just reviewing the generated files:
+
+```sh
+node --input-type=module -e 'import {start,runtime} from "./app.mjs"; const r=start({notes:"Design ready",owner:"Mina"}); console.log(runtime.advance(r.run_id,r.revision).result); runtime.close()'
+```
+
+**SDK → your project.** No MCP is needed. In a sibling project, after `npm ci` in the kernel checkout, run `npm install ../windwalker-kernel`. Import `createAppRuntime` from `windwalker-kernel/app-sdk`, register your tool functions and connect `start`, `status`, `answer` and `advance` to your existing UI. [Working local web app](examples/team-close/local-app.mjs) · [Existing app conversion](examples/legacy-to-agent).
+
+### Why save a repeatable workflow?
+
+Use chat for one-off exploration. Use a skill when the work comes back: it retains what counts as done, where to pause for missing information, and which finished outputs can be reused. The steps are editable; what stays stable is the run and result contract. A model can interpret changing inputs or propose a new workflow, while the SDK runs registered tools and preserves progress.
+
 ## More ways to use the SDK
+
+### Change a weekly report without recomputing the earlier work
+
+```sh
+node examples/weekly-report/demo.mjs
+```
+
+The example first produces a sales summary. A fixture then supplies a revised plan that checks notes for a 20% drop and asks the owner when context is missing in the sample. Reopen the runtime, answer, and get the final brief. The script asserts the aggregate and context adapters each ran **once**. This tests the runtime with a pre-authored plan, not model interpretation or automatic branch selection.
 
 ### Another use case: build an agent app inside your own product
 
