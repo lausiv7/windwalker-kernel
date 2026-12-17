@@ -6,10 +6,15 @@ import {join} from 'node:path';
 import {z} from 'zod';
 import {openStore,rules,decisions} from './core.mjs';
 import {createRuntime,runtimeTools} from './runtime.mjs';
+import {appDefinition,scaffoldApp} from './app-sdk.mjs';
 
 const store=openStore(process.env.WW_KERNEL_DIR||join(homedir(),'.windwalker-kernel'));
 const runtime=createRuntime(process.env.WW_KERNEL_DIR||join(homedir(),'.windwalker-kernel'));
-const server=new McpServer({name:'windwalker-kernel',version:'0.2.0'});
+const server=new McpServer({name:'windwalker-kernel',version:'0.3.0'});
+server.registerTool('app_scaffold',{description:'Validate a skill definition and return starter project files that embed the WindWalker local SDK. Does not write into your project.',inputSchema:{definition:appDefinition}},({definition})=>{
+ try{const data=scaffoldApp(definition);return {structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]};}
+ catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}
+});
 const descriptions={ww_plan:'Validate typed skill manifest, structured evidence and proposed dynamic rules. Create or revise run.',ww_run:'Evaluate the saved plan. Unmatched, conflicting and missing rows require review.',ww_review:'Apply human receipts tied to the plan and exact queue.',ww_finalize:'Materialize the final structured result; omit deferred rows.',ww_status:'Read or resume local workflow state.'};
 for(const [name,inputSchema] of Object.entries(runtimeTools))server.registerTool(name,{description:descriptions[name],inputSchema},p=>{
  try{const data=runtime.call(name,p);return {structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]};}

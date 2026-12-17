@@ -1,0 +1,11 @@
+{
+  "id":"team-close",
+  "goal":"Produce a handoff note from the team's updates",
+  "inputs":{"notes":"text","owner":"text"},
+  "steps":[
+    {"id":"tidy","kind":"tool","tool":"normalize","input":{"notes":{"from":"input","key":"notes"}},"output_type":"text"},
+    {"id":"confirm","kind":"question","input_key":"owner","prompt":"Who owns the next action?","output_type":"text"},
+    {"id":"handoff","kind":"tool","tool":"write_handoff","input":{"notes":{"from":"step","key":"tidy"},"owner":{"from":"step","key":"confirm"}},"output_type":"text"}
+  ],
+  "result":"handoff"
+}

@@ -1,3 +1,5 @@
 node_modules/
 *.tgz
 *.sqlite*
+.windwalker-team-close/
+.windwalker-state/

@@ -1,5 +1,35 @@
 # WindWalker Kernel
 
+**Build an agent app around your workflow, with your own UI.** Define what the app receives, which tools it can use and what it must return. WindWalker runs those steps, saves progress, asks for missing information and resumes the same job after a restart. [한국어](README.ko.md)
+
+```text
+Your skill + tool adapters → WindWalker SDK → Your UI
+                                  ↕
+                      Local checkpoints and results
+```
+
+### Build and run your first app
+
+```sh
+git clone https://github.com/lausiv7/windwalker-kernel.git
+cd windwalker-kernel
+npm ci
+node examples/team-close/local-app.mjs
+```
+
+Open `http://127.0.0.1:4317`. Start a handoff, stop and restart the server when asked who owns the next action, then reopen the same URL and answer. The app completes the saved handoff. **Switch to compact format** changes the skill version; **Restore original format** switches it back. The page is an example consumer of the SDK, not part of the engine.
+
+![Local browser app after resuming and completing the team handoff](examples/team-close/demo-completed.png)
+
+| If you are… | Use… |
+| --- | --- |
+| Building in Claude Code or Codex | [Register MCP](#connect-in-five-minutes), then ask: “Read `examples/team-close/skill.json` and call `app_scaffold`. Put the returned files in my project and implement the two tool adapters.” |
+| Integrating directly into your app | Install from a pinned GitHub commit or local package, import `createAppRuntime` from `windwalker-kernel/app-sdk`, and map `status`, `question` and `result` to your UI. The [sample](examples/team-close/local-app.mjs) shows all three. |
+
+MCP calls real tooling: `app_scaffold` validates the skill and returns SDK starter files. Your coding host writes those into your project. The SDK handles execution; the prompt is how you describe the app. The local adapter contract uses synchronous, pure JSON operations. Network calls and cloud deployment are separate adapter work.
+
+## Reconciliation example
+
 **Turn a spreadsheet and scattered replies into a final result.** The host reads the messages and proposes rules. WindWalker runs those rules locally, keeps the work across restarts, and shows only the rows that need a decision. [한국어](README.ko.md)
 
 ![15-second replay: supplier messages become one automatic confirmation, two review items, then a final result](demo.gif)

@@ -1,5 +1,28 @@
 # WindWalker Kernel · 로컬 MCP
 
+**업무를 정의하고, 내 화면에 붙여 에이전트 앱을 만듭니다.** 스킬에 목표·입력·단계·결과를 정의하면 SDK가 실행, 중간 질문, 체크포인트, 종료 후 재개를 담당합니다.
+
+```text
+내 업무 스킬 + 도구 → WindWalker SDK → 내 제품 UI
+                            ↕
+                   기기의 실행 상태와 결과
+```
+
+```sh
+git clone https://github.com/lausiv7/windwalker-kernel.git
+cd windwalker-kernel
+npm ci
+node examples/team-close/local-app.mjs
+```
+
+`http://127.0.0.1:4317`에서 팀 인수인계 앱을 시작합니다. 담당자를 묻는 화면에서 서버를 끄고 같은 명령으로 재시작하세요. 다시 열면 질문이 복원되고, 답하면 최종 문서가 나옵니다. **Switch to compact format**과 **Restore original format**으로 스킬 변경과 복구도 확인할 수 있습니다.
+
+![로컬에서 재개하고 마감한 팀 인수인계 앱](examples/team-close/demo-completed.png)
+
+Claude Code·Codex로 만들 때는 MCP의 `app_scaffold`가 스킬 검증과 시작 파일 생성을 돕습니다. 직접 붙일 때는 `windwalker-kernel/app-sdk`를 가져와 자기 UI에 상태·질문·결과를 연결합니다. 프롬프트는 요구를 설명하고, MCP는 도구를 연결하고, SDK가 실제 앱을 실행합니다. [등록 방법](README.md#connect-in-five-minutes) · [팀 마감 앱 코드](examples/team-close/local-app.mjs)
+
+## 발주 대사 예제
+
 **엑셀과 카톡 답변을 대조해, 확인할 건만 남깁니다.** 호스트가 문맥을 읽어 규칙을 제안하고, 로컬 커널이 실행과 작업 상태를 관리합니다.
 
 ![15초 데모: 거래처 회신을 대조하고 예외 검토 후 마감](demo.gif)
