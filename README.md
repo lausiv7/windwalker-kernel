@@ -13,7 +13,7 @@
 | Tool | What it is built for | WindWalker starting point |
 | --- | --- | --- |
 | [OpenClaw](https://docs.openclaw.ai/concepts/agent) | Skill-enabled assistants connected to channels | Embed a repeatable workflow in your own app and UI |
-| [Mastra](https://mastra.ai/docs) / [LangGraph](https://docs.langchain.com/oss/javascript/langgraph/overview) | Agent and workflow frameworks, including resumable flows | Start by wrapping one existing function set and preserve its behavior with a parity test |
+| [Mastra](https://mastra.ai/docs) / [LangGraph](https://docs.langchain.com/oss/javascript/langgraph/overview) | Agent and workflow frameworks, including resumable flows | [Migrate one existing workflow](#convert-one-workflow-in-an-existing-app): keep its UI and functions, then run both versions on the same input to verify the result matches. |
 | [Temporal](https://docs.temporal.io/ai) | Durable distributed workflows | Start with local SQLite; Temporal worker integration is a planned operating path |
 | Codex / Claude Code | Write and modify app code with a model | Use the host to build or change a skill; keep runtime state in the app's SDK |
 
@@ -58,7 +58,7 @@ npm ci
 node examples/team-close/local-app.mjs
 ```
 
-Open `http://127.0.0.1:4317`. Start a handoff, stop and restart the server when asked who owns the next action, then reopen the same URL and answer. The app completes the saved handoff. **Switch to compact format** changes the skill version; **Restore original format** switches it back. The page is an example consumer of the SDK, not part of the engine.
+**Pause on a missing answer and resume after restarting the process.** Open `http://127.0.0.1:4317`. Start a handoff, stop and restart the server when asked who owns the next action, then reopen the same URL and answer. The app completes the saved handoff. **Switch to compact format** changes the skill version; **Restore original format** switches it back. The page is an example consumer of the SDK, not part of the engine.
 
 ![Local browser app after resuming and completing the team handoff](examples/team-close/demo-completed.png)
 
@@ -95,7 +95,7 @@ Use chat for one-off exploration. Use a skill when the work comes back: it retai
 node examples/weekly-report/demo.mjs
 ```
 
-The example first produces a sales summary. A fixture then supplies a revised plan that checks notes for a 20% drop and asks the owner when context is missing in the sample. Reopen the runtime, answer, and get the final brief. The script asserts the aggregate and context adapters each ran **once**. This tests the runtime with a pre-authored plan, not model interpretation or automatic branch selection.
+**Change the report without recomputing the first aggregate.** The example first produces a sales summary. A fixture then supplies a revised plan that checks notes for a 20% drop and asks the owner when context is missing in the sample. Reopen the runtime, answer, and get the final brief. The script asserts the aggregate and context adapters each ran **once**. This tests the runtime with a pre-authored plan, not model interpretation or automatic branch selection.
 
 ### Another use case: build an agent app inside your own product
 
@@ -105,46 +105,11 @@ Try the [mini agent app builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
 
 ### Convert one workflow in an existing app
 
-Keep the existing UI and business functions. The [conversion example](examples/legacy-to-agent) wraps an existing report filter and formatter. The old entry point always uses 5 hours and assigns Operations; the new skill applies the requested threshold, pauses for a missing owner, and completes the report after restart. The example also checks that the new path produces the same report under the old settings.
+**Keep the existing UI and verify the same output before changing the workflow.** The [conversion example](examples/legacy-to-agent) wraps an existing report filter and formatter. The old entry point always uses 5 hours and assigns Operations; the new skill applies the requested threshold, pauses for a missing owner, and completes the report after restart. The example also checks that the new path produces the same report under the old settings.
 
 ```sh
 node examples/legacy-to-agent/demo.mjs
 ```
-
-## Reconciliation example
-
-**Turn a spreadsheet and scattered replies into a final result.** The host reads the messages and proposes rules. WindWalker runs those rules locally, keeps the work across restarts, and shows only the rows that need a decision. [한국어](README.ko.md)
-
-![15-second replay: supplier messages become one automatic confirmation, two review items, then a final result](demo.gif)
-
-*Replay of real local MCP calls with synthetic inputs, not a recording of Claude's UI.*
-
-| Input | What comes out |
-| --- | --- |
-| `ORDER-03`: 50 requested, 50 confirmed by Friday | **Confirmed** automatically under the example rule |
-| `ORDER-01`: 100 ordered, 80 offered this week | **Review** with the supplier’s quoted reply |
-| `ORDER-02`: no reply | **Review**; deferring it leaves it out of the final result |
-
-### Try it before connecting a host
-
-```sh
-git clone https://github.com/lausiv7/windwalker-kernel.git
-cd windwalker-kernel
-npm ci
-node examples/demo.mjs
-```
-
-Requires Node.js 22.13+. The demo runs real `stdio` tools with a synthetic approval fixture. No model account or WindWalker server is needed for the demo. For your own inputs, [connect Claude Code or Codex](#connect-in-five-minutes) or use the JSON configuration below.
-
-### Use the same kernel for other work
-
-| Skill | Example decision |
-| --- | --- |
-| [Order close](skills/order-close) | Match quantity and check the delivery cutoff |
-| [Expense close](skills/expense-close) | Apply the team's expense limit to receipt evidence |
-| [Interview scheduling](skills/interview-scheduling) | Check availability and the proposed date |
-
-Copy a skill folder to contribute one: declare typed fields in `manifest.json`, describe the host's mapping in `SKILL.md`, and include a synthetic test case. Existing rule operators require no backend changes.
 
 ## Connect in five minutes
 
@@ -186,55 +151,8 @@ For MCP clients that accept `mcpServers` JSON, such as Claude Desktop, use the e
 }
 ```
 
-**Try the order example in a connected host:** “Read `examples/sample-orders.csv`, `skills/order-close/SKILL.md` and its manifest. Confirm orders whose quantity matches and whose delivery is by Friday, December 18, 2026. Supplier replies: ORDER-01 can ship 80 on Thursday, 20 next week; ORDER-03 confirms all 50 on Friday. Run `ww_plan` and `ww_run`. Show the exceptions and stop before approval.”
+<a name="generic-runtime"></a>
 
-To finish, the operator reviews the decision and creates a local [approval receipt](#generic-runtime) outside the agent. A chat message alone is not authorization. `ww_finalize` returns JSON; CSV export is available in the legacy order tools.
+## Advanced MCP tools
 
-## First run: try an expense close
-
-Paste this into Codex or Claude Code from the repository directory:
-
-> Read `skills/expense-close/SKILL.md`, its `manifest.json`, and the expense case in `examples/generic-cases.json`. Use the WindWalker `ww_*` MCP tools, not a shell substitute. Run the case with a 3,000-minor-unit cap and show the review row without resolving it. Then, for this synthetic demo only, replan the same run with a cap of 4,000 and finalize. Show the final records.
-
-| Stage | Expected response |
-| --- | --- |
-| Cap **3,000**, receipt **3,400** | `awaiting_review` for entity `A`; include the source quote. |
-| Same input, cap revised to **4,000** | `ready`; the new plan has a different hash. |
-| Finalize | `finalized`; entity `A` has `amount_minor: 3400` and `receipt_verified: true`. |
-
-```mermaid
-flowchart LR
-    H[Host reads skill, source and goal] --> P[Plan: typed data and rules]
-    P --> R[Run: validate and evaluate]
-    R -->|Needs judgment| Q[Review with human receipt]
-    Q --> F[Finalize: result JSON]
-    R -->|Ready| F
-    R -.->|Changed inputs or policy| P
-```
-
-To test approval instead of changing the cap, leave the first run at `awaiting_review` and follow the receipt instructions below. To test resuming, restart the host and call `ww_status` with the same `run_id`. Both paths are exercised by `npm test` without a model account.
-
-## Generic runtime
-
-Copy a `skills/` directory. `SKILL.md` guides the host; `manifest.json` declares the skill ID, version and typed fields (`text`, `number`, `boolean`, `date`). No kernel changes are needed for tasks that fit the existing operations. See [fixtures](examples/generic-cases.json) and [wire test](runtime.test.mjs).
-
-1. `ww_plan`: send the manifest as `skill`, goal, `master` entities, source text keyed by source ID, candidate patches with evidence quotes (`signals`), and the rules proposed for this run. To revise, pass `run_id` and `expected_revision`.
-2. `ww_run`: evaluates `eq`, `changed`, `lte`, `gte` and `delta_abs_lte`. A rule is an AND of conditions; review rules override accept rules. Missing, conflicting or otherwise unresolved input goes to review. These are run-local proposals: have the user confirm consequential thresholds before execution; the kernel does not infer policy authorization.
-3. `ww_review`: requires a receipt made separately by the operator in `<WW_KERNEL_DIR>/approvals/<id>.json`. Include `run_id`, `revision`, `plan_hash`, `review_hash`, `expires_at` and `decisions` (`entity_id` plus `accept`, `keep` or `defer`). Pass the same decisions plus `approval_ref` to the tool. Do not grant untrusted agents filesystem access to that directory.
-4. `ww_finalize`: returns accepted records and deferred IDs as JSON; no network side effects. `ww_status` resumes a run by ID. Mutations take an idempotency key; noninitial calls require the current revision. Changing the input or policy replaces the plan and requires fresh review.
-
-The runtime has no telemetry, marketplace sync or remote MCP. `SKILL.md` cannot introduce arbitrary operators, connectors or cross-record policies by itself. Source quotes are checked for presence, not semantic entailment. The current local trust boundary is the OS user.
-
-## Legacy order CSV tools
-
-```sh
-npm ci
-npm test
-node mcp.mjs
-```
-
-This is a `stdio` server; start it from an MCP host rather than expecting a web page. Configure its command as `node` and its argument as the absolute path to `mcp.mjs`. Use an absolute `WW_KERNEL_DIR` for isolated state, or use the default `~/.windwalker-kernel`. To test the npx packaging locally, run `npm pack` and use `npx --package <absolute-tarball-path> windwalker-kernel` as the host command. No npm registry release is required.
-
-Try [the sample CSV](examples/orders.csv). Give the host a supplier reply for ORDER-01 only. Ask it to propose a cutoff and tolerance, run reconciliation, and show the missing ORDER-02. See the [agent skill](skills/reconcile/SKILL.md) for the exact review sequence.
-
-For a human approval, create `<WW_KERNEL_DIR>/approvals/<receipt-id>.json` **outside the agent** after reviewing the displayed batch. Include `batch_id`, `revision`, `expires_at` (ISO timestamp), and `decisions`, for example `[{"id":"ORDER-02","action":"defer"}]`. Use the identical decisions when calling `resolve_exceptions`. Only the local OS user is the trust boundary in this preview: do not grant the host shell or filesystem write access to the approvals directory for a security-sensitive workflow. Evidence excerpts are checked for presence, not independently fact-checked.
+For batch reconciliation, expense review, local approval receipts and the legacy CSV API, see the [advanced MCP guide](ADVANCED-MCP.md). These tools are separate from the app-building quickstart.

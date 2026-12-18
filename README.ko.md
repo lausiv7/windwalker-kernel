@@ -8,7 +8,7 @@
 
 [브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
 
-첫 업무를 옮긴 뒤 같은 실행기를 다음 앱에 재사용합니다. Mastra·LangGraph와 기능이 겹치지만, 시작점은 기존 앱을 보존한 채 업무 하나를 옮겨 결과를 비교하는 것입니다. 장기 대기와 외부 작업을 위한 Temporal 연동은 후속 설계 항목입니다.
+Mastra·LangGraph도 기존 함수를 연결해 워크플로를 만들 수 있습니다. WindWalker는 [기존 업무 하나를 옮기는 예제](#기존-앱의-업무를-에이전트형으로-전환)부터 시작합니다. 기존 함수·화면을 유지하고, 같은 입력으로 두 버전의 결과가 일치하는지 확인한 뒤 다음 업무로 확장합니다. 장기 대기와 외부 작업을 위한 Temporal 연동은 후속 설계 항목입니다.
 
 ```mermaid
 flowchart LR
@@ -74,46 +74,7 @@ Claude Code·Codex로 만들 때는 MCP의 `app_scaffold`가 스킬 검증과 �
 node examples/legacy-to-agent/demo.mjs
 ```
 
-## 발주 대사 예제
 
-**엑셀과 카톡 답변을 대조해, 확인할 건만 남깁니다.** 호스트가 문맥을 읽어 규칙을 제안하고, 로컬 커널이 실행과 작업 상태를 관리합니다.
+## 고급 MCP 도구
 
-![15초 데모: 거래처 회신을 대조하고 예외 검토 후 마감](demo.gif)
-
-*합성 발주 자료를 실제 MCP로 실행한 결과를 15초로 재구성했습니다.*
-
-| 발주 | 결과 |
-| --- | --- |
-| ORDER-03: 50개 전량 금요일 입고 | 예시 규칙에 따라 자동 확정 |
-| ORDER-01: 100개 중 80개만 이번 주 배송 | 원문 근거와 함께 검토 |
-| ORDER-02: 회신 없음 | 검토 후 보류하면 최종 결과에서 제외 |
-
-호스트 없이 확인하려면 저장소에서 `npm ci` 후 `node examples/demo.mjs`를 실행하세요. [설치·설정 JSON과 복사용 프롬프트](README.md#connect-in-five-minutes) · [발주 샘플](examples/sample-orders.csv)
-
-**v0.2 범용 실행기:** 발주·경비·면접 일정 조율을 같은 `ww_plan → ww_run → ww_review → ww_finalize`로 실행합니다. 새 업무는 `SKILL.md`(호스트 해석 지침)와 `manifest.json`(필드·타입)만 추가하면 기존 연산 범위 안에서 붙일 수 있습니다. 실행별 규칙은 호스트가 목표와 근거를 읽어 JSON으로 제안하고, 커널은 검증·예외 분리·승인·마감을 담당합니다. [도구 계약](README.md#generic-runtime) · [합성 예제](examples/generic-cases.json)
-
-공유 갤러리·텔레메트리·원격 실행은 포함하지 않습니다. 아래 발주 CSV 경로는 기존 호환용입니다.
-
-## 연결 후 첫 실행
-
-저장소를 복제하고 Node.js 22.13+에서 `npm ci`를 실행한 뒤, 같은 디렉터리에서 사용할 호스트 하나를 등록합니다. 자동으로 검색 목록에 뜨는 것이 아니라, 등록한 환경에 도구가 표시됩니다.
-
-```sh
-# Codex CLI
-codex mcp add windwalker -- node "$PWD/mcp.mjs"
-codex mcp list
-
-# Claude Code
-claude mcp add --transport stdio --scope local windwalker -- node "$PWD/mcp.mjs"
-claude mcp list
-```
-
-새 세션에서 이렇게 요청합니다. **“`skills/expense-close`와 `examples/generic-cases.json`의 경비 예제를 읽고 WindWalker MCP로 실행해줘. 상한 3000에서 검토 행을 보여주고, 이 합성 예제에서만 상한을 4000으로 바꿔 다시 실행한 뒤 확정해줘.”**
-
-예상 흐름: **영수증 3400 → 상한 3000이라 검토 → 상한 4000으로 재계획 → 동일 입력으로 마감 → 확정 JSON**. 상한을 유지하고 사람이 예외를 처리하는 경우, [승인 파일 형식과 실행 도식](README.md#first-run-try-an-expense-close)을 참조하세요.
-
-발주표와 거래처 회신을 대조하고, 판단이 필요한 건만 남긴 뒤 확정 CSV를 만듭니다. MCP를 재시작해도 작업 상태를 이어갑니다.
-
-Node.js 22.13+에서 `npm ci`, `npm test`를 실행합니다. MCP 호스트의 명령에 `node`, 인수에 `mcp.mjs` 절대 경로를 지정합니다. 별도 저장소를 쓰려면 `WW_KERNEL_DIR`에 절대 경로를 지정합니다. `npm pack`으로 로컬 tarball을 만들어 npx 경로도 검증할 수 있습니다. 원격 MCP와 외부 포털은 이번 범위가 아닙니다.
-
-[샘플](examples/orders.csv)에서 ORDER-01에만 회신을 주고 대조하면 ORDER-02가 미응답으로 남습니다. 사람이 보류한 항목은 최종 CSV에 포함되지 않습니다. 규칙·회신의 구조화는 호스트가 하고, 커널은 규칙과 근거를 검증합니다. 승인 파일은 검토자가 별도로 작성하며, 형식과 권한 경계는 [영문 설명](README.md), 도구 순서는 [SKILL.md](skills/reconcile/SKILL.md)를 참조합니다.
+발주 대사·경비 마감·승인 파일·기존 CSV 도구는 [고급 MCP 가이드](ADVANCED-MCP.md)에 따로 정리했습니다. 앱을 만들고 실행하는 기본 경로에는 이 설정이 필요하지 않습니다.
