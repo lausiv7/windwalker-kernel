@@ -2,9 +2,13 @@
 
 **다음 주에도 할 일을, 필요할 때 바꿔 쓸 수 있는 앱으로 만드세요.** 한 번 하는 일은 채팅으로도 충분합니다. 반복되는 일은 완료 기준, 기다리는 답, 이미 끝낸 작업을 남겨야 합니다. WindWalker는 그 상태를 이어주고, 업무 기준과 실행 단계는 바꿀 수 있게 합니다. 기존 화면과 기능도 그대로 연결할 수 있습니다.
 
+[에이전트 엔진](https://ww.d-tok.com/s/agent-engine/) · [개발자 문서 프리뷰](https://ww.d-tok.com/s/agent-engine/guide/)
+
 ![15초 데모: 앱 정의부터 재개·마감까지](examples/agent-app-builder/teaser.gif)
 
 [브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
+
+첫 업무를 옮긴 뒤 같은 실행기를 다음 앱에 재사용합니다. Mastra·LangGraph와 기능이 겹치지만, 시작점은 기존 앱을 보존한 채 업무 하나를 옮겨 결과를 비교하는 것입니다. 장기 대기와 외부 작업을 위한 Temporal 연동은 후속 설계 항목입니다.
 
 ```mermaid
 flowchart LR

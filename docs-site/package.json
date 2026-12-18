@@ -1,0 +1,1 @@
+{"name":"windwalker-docs","private":true,"type":"module","scripts":{"build":"vitepress build","dev":"vitepress dev --host 127.0.0.1"},"devDependencies":{"vitepress":"1.6.4"},"overrides":{"vite":"6.4.6"}}

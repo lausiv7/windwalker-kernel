@@ -1,10 +1,21 @@
 # WindWalker Kernel
 
-**Turn work you do again next week into an app you can change.** Chat is useful for figuring out the job. When it repeats, keep what counts as done, what still needs an answer, and what already ran. WindWalker keeps that state while you change the steps or rules. Use your own screen and existing business functions. [한국어](README.ko.md)
+**Keep your UI and business functions. Turn one recurring workflow into an editable, resumable agent app.** WindWalker is a local-first SDK with an MCP scaffolder. Wrap existing functions as tools, describe the workflow as a skill, and connect questions and results to your screen. Once it works, reuse the runtime for your next app instead of rebuilding execution and recovery.
+
+[한국어](README.ko.md) · [Agent Engine](https://ww.d-tok.com/s/agent-engine/) · [Developer docs preview](https://ww.d-tok.com/s/agent-engine/guide/)
 
 ![15-second demo: design, resume and finish an agent app](examples/agent-app-builder/teaser.gif)
 
 [Try the browser builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
+
+### Where it fits
+
+| Tool | What it is built for | WindWalker starting point |
+| --- | --- | --- |
+| [OpenClaw](https://docs.openclaw.ai/concepts/agent) | Skill-enabled assistants connected to channels | Embed a repeatable workflow in your own app and UI |
+| [Mastra](https://mastra.ai/docs) / [LangGraph](https://docs.langchain.com/oss/javascript/langgraph/overview) | Agent and workflow frameworks, including resumable flows | Start by wrapping one existing function set and preserve its behavior with a parity test |
+| [Temporal](https://docs.temporal.io/ai) | Durable distributed workflows | Start with local SQLite; Temporal worker integration is a planned operating path |
+| Codex / Claude Code | Write and modify app code with a model | Use the host to build or change a skill; keep runtime state in the app's SDK |
 
 ### What you build, what WindWalker runs
 
