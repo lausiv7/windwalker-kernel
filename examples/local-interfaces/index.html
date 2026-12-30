@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WindWalker · Local integration proof</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#eef3fb;color:#132b47;font:16px system-ui}main{max-width:1080px;margin:34px auto;padding:0 22px}h1{font-size:38px;margin:6px 0}p{margin:8px 0 16px}header{border-bottom:1px solid #b6cbe4;margin-bottom:20px}.eyebrow{font-size:13px;font-weight:800;letter-spacing:.13em;color:#245997}.row{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:215px;border:1px solid #c8d8e8;background:white;padding:18px;border-radius:12px}.card strong{display:block;font-size:24px;margin-top:7px}button{font:inherit;font-weight:650;padding:10px 15px;border:1px solid #6083af;border-radius:8px;background:white;color:#193c67}button[aria-pressed=true]{background:#154777;color:white}button:disabled{opacity:.6}output{display:block;margin-top:16px}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:12px;border-bottom:1px solid #dce6f1}pre{background:#122d4b;color:#f0f7ff;padding:13px 16px;border-radius:9px;white-space:pre-wrap}footer{font-size:14px;color:#375571;margin-top:18px}
+</style>
+<main>
+  <header><div class="eyebrow">WINDWALKER ENGINE · REPRODUCIBLE EXAMPLE</div>
+  <h1>One order. Two integration paths.</h1>
+  <p>Compare a supplier reply against an order using the same typed input and quantity policy.</p></header>
+  <div class="row">
+    <button id="http" aria-pressed="false">Run via local HTTP API</button>
+    <button id="mcp" aria-pressed="false">Run via local stdio MCP</button>
+  </div>
+  <output id="screen" aria-live="polite">Choose an integration path to run the local engine.</output>
+  <footer>Synthetic fixture · Local SQLite · No live store, hosted API, GCS or LLM connection</footer>
+</main>
+<script>
+const screen = document.querySelector('#screen');
+const buttons = [...document.querySelectorAll('button')];
+const put = (parent, tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+};
+function show(data) {
+  screen.replaceChildren();
+  put(screen, 'h2', data.route === 'mcp' ? 'Local MCP · stdio' : 'Local HTTP API · POST /api/http');
+  const row = put(screen, 'div', '');
+  row.className = 'row';
+  for (const [label, value] of [['Order quantity', data.ordered], ['Supplier reply', data.offered], ['Skill · schema', data.skill + ' v' + data.version + ' · ' + data.schemaVersion]]) {
+    const card = put(row, 'div', label);
+    card.className = 'card';
+    put(card, 'strong', value);
+  }
+  put(screen, 'p', 'Source evidence: “' + data.evidence + '”');
+  const table = put(screen, 'table', '');
+  for (const [index, values] of [
+    ['Policy', 'Engine result'],
+    ['Exact match · tolerance 0', data.strict + ' · review required'],
+    ['Approved rule · tolerance 2', data.allowed + ' · local result: ' + data.output.records[0].fields.quantity + ' units'],
+  ].entries()) {
+    const tr = put(table, 'tr', '');
+    for (const value of values) put(tr, index === 0 ? 'th' : 'td', value);
+  }
+  put(screen, 'pre', 'Calls: ' + data.calls.join(' → '));
+}
+for (const button of buttons) button.onclick = async () => {
+  for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b === button)); }
+  screen.textContent = 'Running the local example…';
+  try {
+    const response = await fetch('/api/' + button.id, { method: 'POST' });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error);
+    show(data);
+  } catch (error) { screen.textContent = error.message; }
+  finally { for (const b of buttons) b.disabled = false; }
+};
+</script>
+</html>

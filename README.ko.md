@@ -83,6 +83,16 @@ node examples/legacy-to-agent/demo.mjs
 
 셀러 데스크는 별도 브라우저 실행기와 IndexedDB를 사용합니다. 커머스 공통 JSON 계약과 업무 스킬 팩은 별도 연동 범위이며, 이 저장소가 셀러 데스크의 원격 API·MCP·WebMCP 접점을 제공하는 것은 아닙니다.
 
+### HTTP API·MCP 브라우저 예제
+
+`npm ci` 후 `node examples/local-interfaces/demo.mjs`를 실행하고 `http://127.0.0.1:4327`을 엽니다. 같은 주문 마감 매니페스트와 합성 자료로 두 버튼을 실행합니다. 허용 오차 0이면 검토 대기, 2이면 두 경로 모두 98개를 로컬 결과로 반환합니다.
+
+![로컬 HTTP API 실제 실행](examples/local-interfaces/http.png)
+
+![로컬 stdio MCP 실제 실행](examples/local-interfaces/mcp.png)
+
+개발자는 자기 UI를 만들고 SDK 상태 또는 MCP 결과를 그 화면에 표시합니다. 이 예제는 API 키 없이 로컬에서 동작하며, 운영 계정·클라우드 스냅샷·LLM은 연결하지 않습니다.
+
 ## 고급 MCP 도구
 
 발주 대사·경비 마감·승인 파일·기존 CSV 도구는 [고급 MCP 가이드](ADVANCED-MCP.md)에 따로 정리했습니다. 앱을 만들고 실행하는 기본 경로에는 이 설정이 필요하지 않습니다.

@@ -159,6 +159,20 @@ For MCP clients that accept `mcpServers` JSON, such as Claude Desktop, use the e
 
 Seller Morning Desk has a separate browser runtime and IndexedDB. Its shared commerce JSON contracts and reusable skill packs are a separate integration track. This repository does not publish a remote Seller Morning Desk API, MCP connector or WebMCP endpoint.
 
+### Run the HTTP and MCP browser example
+
+After `npm ci`, run `node examples/local-interfaces/demo.mjs` and open `http://127.0.0.1:4327`. The two buttons compare the same `order-close` manifest, synthetic order and policy: tolerance 0 requires review; tolerance 2 yields the same local result, 98 units.
+
+**Local HTTP API:** The browser posts to a loopback-only route, which calls the kernel directly.
+
+![Actual browser run using the local HTTP API](examples/local-interfaces/http.png)
+
+**Local MCP:** The browser calls its own local backend, which opens a real stdio MCP session and invokes `ww_plan`, `ww_run` and `ww_finalize`.
+
+![Actual browser run using the local stdio MCP adapter](examples/local-interfaces/mcp.png)
+
+Your app owns its UI. SDK users wire engine state to that UI directly; MCP users display the results returned by their MCP client. These examples need no API key and do not connect to hosted WindWalker accounts, cloud snapshots, or an LLM.
+
 <a name="generic-runtime"></a>
 
 ## Advanced MCP tools
