@@ -151,6 +151,14 @@ For MCP clients that accept `mcpServers` JSON, such as Claude Desktop, use the e
 }
 ```
 
+## Integrate by SDK or local MCP
+
+- **Application API:** Call the JavaScript SDK inside your app for registered tools, questions, checkpoints and results. The local HTTP routes in the sample app are integration examples, not a hosted public API.
+- **Local MCP:** Run `node mcp.mjs` over stdio. `app_scaffold` generates SDK starter files; the advanced `ww_*` tools run their own manifest-backed workflows against local SQLite. They do not operate a Seller Morning Desk browser session.
+- **Verify it:** Run `npm ci` and `npm test` (Node.js 22.13+). The tests cover a real stdio round trip, an external app running the scaffold, restart and resume, approval receipts, and local output. They use fixtures, not live store data.
+
+Seller Morning Desk has a separate browser runtime and IndexedDB. Its shared commerce JSON contracts and reusable skill packs are a separate integration track. This repository does not publish a remote Seller Morning Desk API, MCP connector or WebMCP endpoint.
+
 <a name="generic-runtime"></a>
 
 ## Advanced MCP tools

@@ -75,6 +75,14 @@ node examples/legacy-to-agent/demo.mjs
 ```
 
 
+## SDK와 로컬 MCP의 범위
+
+- **앱 API:** JavaScript SDK를 앱 안에서 호출해 등록한 함수, 중간 질문, 체크포인트와 결과를 연결합니다. 샘플의 로컬 HTTP 경로는 연동 예제이며 호스팅 공개 API가 아닙니다.
+- **로컬 MCP:** `node mcp.mjs`를 stdio로 실행합니다. `app_scaffold`는 SDK 시작 파일을 만들고, 고급 `ww_*` 도구는 매니페스트 기반 업무를 자체 SQLite에 실행합니다.
+- **재현:** Node.js 22.13+에서 `npm ci`, `npm test`를 실행합니다. 실제 stdio, 외부 앱에서의 실행, 재시작·재개, 승인 확인, 로컬 출력을 합성 자료로 검증합니다.
+
+셀러 데스크는 별도 브라우저 실행기와 IndexedDB를 사용합니다. 커머스 공통 JSON 계약과 업무 스킬 팩은 별도 연동 범위이며, 이 저장소가 셀러 데스크의 원격 API·MCP·WebMCP 접점을 제공하는 것은 아닙니다.
+
 ## 고급 MCP 도구
 
 발주 대사·경비 마감·승인 파일·기존 CSV 도구는 [고급 MCP 가이드](ADVANCED-MCP.md)에 따로 정리했습니다. 앱을 만들고 실행하는 기본 경로에는 이 설정이 필요하지 않습니다.
