@@ -151,6 +151,23 @@ For MCP clients that accept `mcpServers` JSON, such as Claude Desktop, use the e
 }
 ```
 
+## Commerce workflows: keep your UI, reuse the work
+
+Start with one job your team already does, such as reviewing a supplier’s order confirmation. Map your existing records into a versioned set of commerce concepts—orders, items, and quantities—then run a skill against that input. Your UI decides how to present the evidence, review queue, and result. You can change a file format or add a connector without rewriting the workflow for each source.
+
+`Your files or APIs → input adapter → shared commerce contract → workflow + review → your UI`
+
+The shared contract is about interoperability, not transferring ownership of your data. The local examples run in your environment and do not upload your records. A workflow shared with another store can carry its input contract, rules, and sample data; each store supplies its own records and authorizes its own actions.
+
+| Adoption stage | What you can do |
+| --- | --- |
+| **1 · Local workflows — preview today** | Start with a file or JSON fixture and verify one job locally. The public SDK and local MCP examples demonstrate execution, review, and results. |
+| **2 · Connect existing systems — planned** | Use supported store APIs as additional inputs under the same contract. Add notifications without changing the core workflow. |
+| **3 · More integration surfaces — planned** | Expose selected commerce tools through additional API and MCP transports. Evaluate WebMCP separately. This is separate from the available local stdio example. |
+| **4 · Reuse across stores — planned** | Apply compatible workflows to additional stores with each store’s own mapping and policies. Add team review where needed. |
+
+Start with the [local HTTP and MCP example](#run-the-http-and-mcp-browser-example). It uses a synthetic order to show what stays the same when you change the integration path.
+
 ## Integrate by SDK or local MCP
 
 - **Application API:** Call the JavaScript SDK inside your app for registered tools, questions, checkpoints and results. The local HTTP routes in the sample app are integration examples, not a hosted public API.
