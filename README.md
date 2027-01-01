@@ -4,6 +4,16 @@
 
 [한국어](README.ko.md) · [Agent Engine](https://ww.d-tok.com/s/agent-engine/) · [Developer docs preview](https://ww.d-tok.com/s/agent-engine/guide/)
 
+## Contents
+
+- [Architecture and run lifecycle](#what-you-build-what-windwalker-runs)
+- [Quickstart: run the local app](#build-and-run-your-first-app)
+- [Migrate an existing workflow](#convert-one-workflow-in-an-existing-app)
+- [Connect Codex or Claude Code](#connect-in-five-minutes)
+- [Commerce adoption roadmap](#commerce-workflows-keep-your-ui-reuse-the-work)
+- [SDK, HTTP and MCP examples](#integrate-by-sdk-or-local-mcp)
+- [Advanced MCP tools](#advanced-mcp-tools)
+
 ![15-second demo: design, resume and finish an agent app](examples/agent-app-builder/teaser.gif)
 
 [Try the browser builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
@@ -105,7 +115,15 @@ Try the [mini agent app builder](https://ww.d-tok.com/s/agent-app-builder-demo/)
 
 ### Convert one workflow in an existing app
 
+**Runnable example; broader migration support is in development.** This example covers one report. It does not automatically convert an arbitrary application.
+
+![Migration architecture: keep the baseline, add a versioned skill, and verify parity before rollout](examples/legacy-to-agent/architecture.svg)
+
 **Keep the existing UI and verify the same output before changing the workflow.** The [conversion example](examples/legacy-to-agent) wraps an existing report filter and formatter. The old entry point always uses 5 hours and assigns Operations; the new skill applies the requested threshold, pauses for a missing owner, and completes the report after restart. The example also checks that the new path produces the same report under the old settings.
+
+1. Record the existing output with a fixture and keep the old route.
+2. Wrap the existing functions as tools, connect the skill to a test route, and render questions and results in your UI.
+3. Verify parity, a changed threshold, and resume after restart before switching one workflow over.
 
 ```sh
 node examples/legacy-to-agent/demo.mjs

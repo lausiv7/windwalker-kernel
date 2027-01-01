@@ -4,6 +4,15 @@
 
 [에이전트 엔진](https://ww.d-tok.com/s/agent-engine/) · [개발자 문서 프리뷰](https://ww.d-tok.com/s/agent-engine/guide/)
 
+## 목차
+
+- [팀 인수인계 앱 실행](#run-local)
+- [기존 업무를 에이전트형으로 전환](#기존-앱의-업무를-에이전트형으로-전환)
+- [커머스 연동과 도입 로드맵](#commerce-roadmap)
+- [SDK와 로컬 MCP](#sdk와-로컬-mcp의-범위)
+- [HTTP API·MCP 브라우저 예제](#interface-demo)
+- [고급 MCP 도구](#고급-mcp-도구)
+
 ![15초 데모: 앱 정의부터 재개·마감까지](examples/agent-app-builder/teaser.gif)
 
 [브라우저에서 간소화 빌더 체험](https://ww.d-tok.com/s/agent-app-builder-demo/)
@@ -38,6 +47,10 @@ sequenceDiagram
     E-->>A: 완성된 인수인계 문서
 ```
 
+<a name="run-local"></a>
+
+## 팀 인수인계 앱 실행
+
 ```sh
 git clone https://github.com/lausiv7/windwalker-kernel.git
 cd windwalker-kernel
@@ -68,12 +81,18 @@ Claude Code·Codex로 만들 때는 MCP의 `app_scaffold`가 스킬 검증과 �
 
 ### 기존 앱의 업무를 에이전트형으로 전환
 
+**로컬 예제는 실행할 수 있으며, 범용 전환 지원은 구현 중입니다.** 임의의 기존 앱을 자동 변환하는 기능은 아닙니다.
+
+![전환 아키텍처: 기존 경로를 유지하고, 스킬 실행을 추가한 뒤 결과를 비교](examples/legacy-to-agent/architecture.svg)
+
 [전환 예제](examples/legacy-to-agent)는 기존 보고서 필터·출력 코드를 그대로 어댑터로 두고, 기준과 담당자를 받는 스킬을 추가합니다. 예전 설정에서는 기존 보고서와 동일한 결과를 내고, 기준을 바꾸고 담당자를 비워두면 질문 후 멈췄다가 재시작 후 마감합니다. 기존 UI는 SDK가 반환하는 질문과 결과만 연결하면 됩니다.
 
 ```sh
 node examples/legacy-to-agent/demo.mjs
 ```
 
+
+<a name="commerce-roadmap"></a>
 
 ## 커머스 업무: 화면은 그대로, 검증한 업무는 재사용
 
@@ -99,6 +118,8 @@ node examples/legacy-to-agent/demo.mjs
 - **재현:** Node.js 22.13+에서 `npm ci`, `npm test`를 실행합니다. 실제 stdio, 외부 앱에서의 실행, 재시작·재개, 승인 확인, 로컬 출력을 합성 자료로 검증합니다.
 
 셀러 데스크는 별도 브라우저 실행기와 IndexedDB를 사용합니다. 커머스 공통 JSON 계약과 업무 스킬 팩은 별도 연동 범위이며, 이 저장소가 셀러 데스크의 원격 API·MCP·WebMCP 접점을 제공하는 것은 아닙니다.
+
+<a name="interface-demo"></a>
 
 ### HTTP API·MCP 브라우저 예제
 
